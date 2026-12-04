@@ -1,0 +1,34 @@
+# /etc/slurm/slurm.conf (essentials) for an HA, configless Slurm cluster
+# From The HPC Solutions Playbook, Chapter 1, step 11. Tested on Slurm 26.05.6.
+# Node counts and memory are the book's 1,000-CPU-node / 64-GPU-node reference build. Adjust for yours.
+
+ClusterName=atlas
+SlurmctldHost=head01
+SlurmctldHost=head02
+StateSaveLocation=/shared/slurm/state        # HA storage both controllers mount (not scratch)
+SlurmctldParameters=enable_configless
+AuthType=auth/munge
+SelectType=select/cons_tres
+SelectTypeParameters=CR_Core_Memory
+ProctrackType=proctrack/cgroup
+TaskPlugin=task/cgroup,task/affinity
+PrologFlags=Contain
+GresTypes=gpu
+PriorityType=priority/multifactor
+AccountingStorageType=accounting_storage/slurmdbd
+AccountingStorageHost=head01
+AccountingStorageBackupHost=head02
+AccountingStorageTRES=gres/gpu                  # record GPU-hours; needed for GPU fair-share and limits
+JobAcctGatherType=jobacct_gather/cgroup
+HealthCheckProgram=/usr/sbin/nhc
+HealthCheckInterval=300
+NodeName=c[0001-1000] CPUs=192 RealMemory=740000 State=UNKNOWN
+NodeName=g[001-064] CPUs=112 RealMemory=1900000 Gres=gpu:h200:8 State=UNKNOWN
+PartitionName=cpu Nodes=c[0001-1000] Default=YES MaxTime=2-00:00:00 State=UP
+PartitionName=gpu Nodes=g[001-064] MaxTime=2-00:00:00 State=UP
+
+# Two lines carry most of the weight:
+# - StateSaveLocation must be on low-latency HA storage both controllers can read and write.
+#   Left on local disk (the default), a failover starts the backup controller without the job records.
+# - AccountingStorageTRES=gres/gpu makes slurmdbd record GPU usage. By default Slurm tracks
+#   CPU, memory, node and energy, but not GPUs, so GPU fair-share and GPU limits won't work without it.
