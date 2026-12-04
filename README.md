@@ -23,3 +23,7 @@ Values like node counts, memory and adapter names follow the book's reference bu
 - Free 7-page sample, PDFs and team licenses: https://hpc-ops-kit.vercel.app/
 
 Found a problem or have a better way? Open an issue.
+
+## License
+
+The snippets in this repository are MIT-licensed (see [LICENSE](LICENSE)). The books themselves are copyright Zackary D.T. McCombs, all rights reserved.
